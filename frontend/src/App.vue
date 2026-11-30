@@ -134,7 +134,7 @@ onMounted(() => {
 <main class="min-h-screen space-y-8 p-5 sm:p-8">
 <header class="flex flex-wrap items-center justify-between gap-4">
   <div>
-    <h1 class="m-0 text-3xl font-bold text-blue-700">FinWise</h1>
+    <h1 class="m-0 text-3xl font-bold text-blue-700">FinWiseAssistant</h1>
     <p class="mt-2 text-sm text-slate-500">Your personal finance overview.</p>
   </div>
   <nav class="flex gap-2 rounded-xl bg-slate-100 p-1" aria-label="Main navigation">
