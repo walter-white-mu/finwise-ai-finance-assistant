@@ -8,6 +8,15 @@ export interface ChatToolResult {
 export interface ChatResponse {
   conversation_id: string
   assistant_message: string
+  answer: string
+  sources: Array<{
+    document_id: string
+    document_name: string
+    page_number: number
+    excerpt: string
+    similarity: number
+  }>
+  tools_used: string[]
   tool_results: ChatToolResult[]
 }
 

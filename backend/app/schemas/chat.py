@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from app.schemas.document import DocumentSource
 
 
 class ChatRequest(BaseModel):
@@ -14,4 +15,7 @@ class ChatToolResult(BaseModel):
 class ChatResponse(BaseModel):
     conversation_id: str
     assistant_message: str
+    answer: str
+    sources: list[DocumentSource] = Field(default_factory=list)
+    tools_used: list[str] = Field(default_factory=list)
     tool_results: list[ChatToolResult] = Field(default_factory=list)
