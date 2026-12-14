@@ -2,14 +2,26 @@
 import { nextTick, ref } from 'vue'
 import { Bot, MessageCircle, RotateCcw, Send, UserRound } from 'lucide-vue-next'
 import { clearChatConversation, sendChatMessage } from '../../services/chatService'
+import type { ChatResponse } from '../../services/chatService'
 
-type Message = { role: 'user' | 'assistant'; content: string }
+type Message = { role: 'user' | 'assistant'; content: string; sources?: ChatResponse['sources']; toolsUsed?: string[] }
 const messages = ref<Message[]>([])
 const draft = ref('')
 const conversationId = ref<string | null>(null)
 const loading = ref(false)
 const error = ref('')
 const transcript = ref<HTMLElement | null>(null)
+const toolLabels: Record<string, string> = {
+  get_financial_summary: 'monthly financial summary',
+  get_transactions: 'recorded transactions',
+  get_spending_by_category: 'category spending',
+  get_monthly_trends: 'monthly trends',
+  get_savings_goals: 'savings goals',
+  get_budget_status: 'budget status',
+  get_financial_recommendations: 'financial recommendations',
+  document_search: 'uploaded documents'
+}
+const labelForTool = (name: string) => toolLabels[name] || name
 
 async function submit() {
   const text = draft.value.trim()
@@ -23,7 +35,7 @@ async function submit() {
   try {
     const response = await sendChatMessage(text, conversationId.value)
     conversationId.value = response.conversation_id
-    messages.value.push({ role: 'assistant', content: response.assistant_message })
+    messages.value.push({ role: 'assistant', content: response.answer || response.assistant_message, sources: response.sources, toolsUsed: response.tools_used })
   } catch (reason) {
     const detail = (reason as { response?: { data?: { detail?: string } } })?.response?.data?.detail
     error.value = detail || 'I could not reach the finance assistant. Check that the backend and local Ollama are running, then try again.'
@@ -64,7 +76,7 @@ async function clearConversation() {
       </div>
       <div v-for="(message, index) in messages" :key="index" class="flex items-start gap-3" :class="message.role === 'user' ? 'flex-row-reverse' : ''">
         <div class="mt-1 grid size-8 shrink-0 place-items-center rounded-full" :class="message.role === 'user' ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-700'"><UserRound v-if="message.role === 'user'" :size="16" /><Bot v-else :size="17" /></div>
-        <div class="max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 sm:max-w-[75%]" :class="message.role === 'user' ? 'rounded-tr-sm bg-blue-600 text-white' : 'rounded-tl-sm border border-slate-200 bg-white text-slate-800'">{{ message.content }}</div>
+        <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 sm:max-w-[75%]" :class="message.role === 'user' ? 'rounded-tr-sm bg-blue-600 text-white' : 'rounded-tl-sm border border-slate-200 bg-white text-slate-800'"><p class="whitespace-pre-wrap">{{ message.content }}</p><p v-if="message.toolsUsed?.length" class="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">Checked: {{ message.toolsUsed.map(labelForTool).join(', ') }}</p><div v-if="message.sources?.length" class="mt-3 border-t border-slate-100 pt-3"><p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Document sources</p><div v-for="(source, sourceIndex) in message.sources" :key="sourceIndex" class="mb-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><p class="font-semibold text-slate-800">{{ source.document_name }} · Page {{ source.page_number }}</p><p class="mt-1 line-clamp-3">{{ source.excerpt }}</p></div></div></div>
       </div>
       <div v-if="loading" class="flex items-center gap-3 text-sm text-slate-500"><div class="grid size-8 place-items-center rounded-full bg-blue-100 text-blue-700"><Bot :size="17" /></div><span class="flex items-center gap-1 rounded-2xl border border-slate-200 bg-white px-4 py-3"><span class="animate-pulse">Thinking</span><span class="animate-bounce">…</span></span></div>
     </div>
