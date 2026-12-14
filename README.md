@@ -43,10 +43,13 @@ FastAPI) with `OLLAMA_MODEL` (default `qwen3:8b`), `OLLAMA_BASE_URL` (default
 `http://127.0.0.1:11434`), and `OLLAMA_TIMEOUT_SECONDS` (default `180`).
 
 `POST /api/chat` accepts `message` and an optional `conversation_id`. The
-response includes an `assistant_message` and any read-only `tool_results` used
-to answer. `DELETE /api/chat/{conversation_id}` clears that conversation.
-Conversation history is kept in backend memory, limited to the latest 20
-messages and 100 conversations, and resets when the backend restarts.
+response includes `answer` (also returned as the compatible
+`assistant_message` field), read-only `tool_results`, `sources`, and
+`tools_used`. `DELETE /api/chat/{conversation_id}` clears that conversation.
+Conversation context is kept in backend memory for up to 100 conversations and
+eight recent user questions per conversation. It stores routing context only,
+not financial results, document excerpts, or model answers, and resets when
+the backend restarts.
 
 LangGraph routes questions to the existing read-only financial services, the
 document retrieval service, both, or general Qwen3 guidance. Python services

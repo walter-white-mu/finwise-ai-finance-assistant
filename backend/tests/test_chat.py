@@ -19,7 +19,7 @@ def test_tools_reject_unknown_names_and_extra_arguments(db):
 
 
 def test_chat_endpoint_uses_read_only_tool_and_returns_grounded_result(db, monkeypatch):
-    db.add(Transaction(type="EXPENSE", description="Groceries", amount=Decimal("125.00"), category="Food", transaction_date=date(2026, 11, 4)))
+    db.add(Transaction(type="EXPENSE", description="Groceries", amount=Decimal("125.00"), category="Food", transaction_date=date.today().replace(day=4)))
     db.commit()
     async def fake_ollama(messages):
         assert '"amount": "125.00"' in messages[-1]["content"]
