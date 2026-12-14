@@ -48,13 +48,16 @@ to answer. `DELETE /api/chat/{conversation_id}` clears that conversation.
 Conversation history is kept in backend memory, limited to the latest 20
 messages and 100 conversations, and resets when the backend restarts.
 
-The system prompt sets the assistant's role and grounding rules. The context
-window is the model's finite input for the current inference, so the backend
-limits history. Inference is the model producing the next response. When a
-question needs account data, the model can request one of six named tools;
-FinWise validates the tool and its arguments, runs existing Python finance
-services, and returns the computed result for the assistant to explain. The
-model does not run SQL or calculate account totals itself.
+LangGraph routes questions to the existing read-only financial services, the
+document retrieval service, both, or general Qwen3 guidance. Python services
+calculate financial figures; Qwen3 only explains the supplied results. The
+agent history is in memory and retains recent user questions plus routing
+metadata, not retrieved records, document excerpts, or generated answers.
+
+LangGraph is installed with the rest of the backend dependencies through
+`python -m pip install -r requirements.txt`. No LangChain Ollama adapter or paid
+model API is required; the existing direct local Ollama HTTP connection is
+reused.
 
 ## Document Intelligence (Milestone 4)
 

@@ -13,7 +13,7 @@ async def chat_endpoint(data: ChatRequest, db: Session = Depends(get_db)):
     try:
         return await chat(data.message, data.conversation_id, db)
     except OllamaUnavailable as exc:
-        raise HTTPException(status_code=503, detail="Local Ollama is unavailable. Start Ollama and ensure the configured model is installed.") from exc
+        raise HTTPException(status_code=503, detail=str(exc) or "Local Ollama is unavailable. Start Ollama and ensure the configured model is installed.") from exc
 
 
 @router.delete("/chat/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
